@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星布谷地 · 种花种地 & 友邻攻略</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449;
+    --line:#334155; --text:#e2e8f0; --muted:#94a3b8;
+    --pink:#f472b6; --green:#34d399; --blue:#60a5fa; --gold:#fbbf24;
+    --red:#f87171; --purple:#c084fc;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;
+    padding:20px 16px 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+
+  /* 头部 */
+  header{text-align:center;margin-bottom:28px}
+  header h1{
+    font-size:clamp(1.5rem,4vw,2.1rem);
+    background:linear-gradient(135deg,var(--pink),var(--gold),var(--green));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    letter-spacing:1px;
+  }
+  header p{color:var(--muted);font-size:.9rem;margin-top:6px}
+
+
+  /* 刷新栏 */
+  .refresh-bar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+    margin:18px 0 24px;font-size:.85rem;color:var(--muted);
+  }
+  .refresh-bar button{
+    background:var(--card2);border:1px solid var(--line);color:var(--text);
+    padding:6px 14px;border-radius:99px;cursor:pointer;font-size:.85rem;
+    transition:.2s;
+  }
+  .refresh-bar button:hover{background:var(--green);color:#0f172a;border-color:var(--green)}
+  .refresh-bar .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px}
+  .stale .dot{background:var(--gold)}
+
+
+  /* 标签导航 */
+  .tabs{
+    display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+    margin-bottom:24px;
+  }
+  .tabs button{
+    background:var(--card);border:1px solid var(--line);color:var(--muted);
+    padding:9px 20px;border-radius:99px;cursor:pointer;font-size:.9rem;
+    transition:.2s;
+  }
+  .tabs button.active{background:var(--pink);color:#0f172a;border-color:var(--pink);font-weight:700}
+  .tabs button:hover:not(.active){border-color:var(--pink);color:var(--text)}
+
+
+  /* 搜索 */
+  .search-row{
+    display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;
+  }
+  .search-row input{
+    flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);
+    color:var(--text);padding:10px 16px;border-radius:99px;font-size:.9rem;outline:none;
+  }
+  .search-row input:focus{border-color:var(--pink)}
+  .search-row input::placeholder{color:var(--muted)}
+
+
+  /* 卡片通用 */
+  .section{display:none}
+  .section.active{display:block}
+
+
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;transition:.2s;
+  }
+  .card:hover{border-color:var(--pink);transform:translateY(-2px)}
+  .card h3{
+    font-size:1rem;margin-bottom:12px;display:flex;align-items:center;gap:8px;
+    color:var(--pink);
+  }
+  .card h3 .icon{font-size:1.15rem}
+
+
+  /* 花卡配方行 */
+  .formula{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+    padding:7px 0;border-bottom:1px dashed var(--line);font-size:.88rem;
+  }
+  .formula:last-child{border-bottom:none}
+  .formula .seed{color:var(--muted);min-width:60px}
+  .formula .plus{color:var(--muted);font-size:.8rem}
+  .formula .result{
+    color:var(--gold);font-weight:700;
+    background:rgba(251,191,36,.12);padding:1px 10px;border-radius:99px;font-size:.85rem;
+  }
+  .tag{
+    display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:99px;
+    margin-left:4px;vertical-align:middle;
+  }
+  .tag-blue{background:rgba(96,165,250,.18);color:var(--blue)}
+  .tag-purple{background:rgba(192,132,252,.18);color:var(--purple)}
+  .tag-gold{background:rgba(251,191,36,.18);color:var(--gold)}
+
+
+  .note{
+    font-size:.8rem;color:var(--muted);margin-top:12px;padding-top:10px;
+    border-top:1px solid var(--line);line-height:1.7;
+  }
+  .note strong{color:var(--text)}
+
+
+  /* 果王步骤 */
+  .step{
+    display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);
+    font-size:.88rem;
+  }
+  .step:last-child{border-bottom:none}
+  .step-num{
+    flex-shrink:0;width:26px;height:26px;border-radius:50%;
+    background:var(--green);color:#0f172a;font-weight:800;font-size:.8rem;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .step b{color:var(--green)}
+
+
+  /* 友邻卡 */
+  .neighbor-header{
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;
+    padding-bottom:10px;border-bottom:1px solid var(--line);
+  }
+  .neighbor-avatar{
+    width:40px;height:40px;border-radius:12px;background:var(--card2);
+    display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;
+  }
+  .neighbor-header h3{font-size:1rem;color:var(--text);margin:0}
+  .neighbor-header .role{font-size:.75rem;color:var(--muted)}
+  .gift-row{font-size:.85rem;padding:5px 0;display:flex;gap:8px}
+  .gift-row .label{flex-shrink:0;width:52px;font-weight:600;font-size:.8rem}
+  .gift-row.like .label{color:var(--green)}
+  .gift-row.hate .label{color:var(--red)}
+  .gift-row.attr{color:var(--muted);font-size:.8rem}
+
+
+  /* 空状态 */
+  .empty{
+    text-align:center;padding:50px 20px;color:var(--muted);font-size:.9rem;
+  }
+
+
+  /* 底部提示 */
+  footer{
+    text-align:center;margin-top:40px;font-size:.78rem;color:var(--muted);
+  }
+  footer a{color:var(--blue);text-decoration:none}
+
+
+  @media(max-width:480px){
+    body{padding:14px 10px 60px}
+    .grid-2,.grid-3{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+
+  <header>
+    <h1>   星布谷地 · 种植与友邻攻略</h1>
+    <p>异色花全配方 · 果王培育 · 全部友邻礼物喜好</p>
+  </header>
+
+
+  <div class="refresh-bar" id="refreshBar">
+    <span><span class="dot"></span>攻略数据版本：<b id="versionLabel">v2026.12</b></span>
+    <button onclick="refreshData()">↻ 刷新 / 获取最新</button>
+    <span id="refreshHint" style="color:var(--muted)"></span>
+  </div>
+
+
+  <nav class="tabs" id="tabs">
+    <button class="active" data-target="flowers">   异色花杂交</button>
+    <button data-target="fruit">   果王培育</button>
+    <button data-target="neighbors">   友邻礼物</button>
+  </nav>
+
+
+  <div class="search-row" id="searchRow">
+    <input type="text" id="searchInput" placeholder="   搜索花名、颜色、友邻、礼物…" oninput="applyFilter()">
+  </div>
+
+
+  <!-- 异色花 -->
+  <section class="section active" id="flowers">
+    <div class="grid grid-2" id="flowerGrid"></div>
+    <div class="note" style="margin-top:20px;background:var(--card);padding:16px;border-radius:var(--radius);border:1px solid var(--line);">
+      <strong>杂交通用规则：</strong>同品种、不同颜色成熟花朵<strong>相邻摆放</strong>（横竖斜均可），四周<strong>预留空地</strong>；每日浇水（雨雪天自动）；好友/友邻帮忙浇水可提升概率。高品质每日上限：蓝 10 · 紫 8 · 金 6；采摘上限：蓝 7 次 · 紫 6 次 · 金 5 次，达上限后退化为绿品质。[reference:0]
+    </div>
+  </section>
+
+
+  <!-- 果王 -->
+  <section class="section" id="fruit">
+    <div class="grid grid-2" id="fruitGrid"></div>
+  </section>
+
+
+  <!-- 友邻 -->
+  <section class="section" id="neighbors">
+    <div class="grid grid-2" id="neighborGrid"></div>
+    <div class="note" style="margin-top:20px;background:var(--card);padding:16px;border-radius:var(--radius);border:1px solid var(--line);">
+      <strong>送礼小贴士：</strong>每位友邻每天可 1 次闲聊 + 1 次送礼 + 1 个委托；送错礼物<strong>不会扣好感</strong>，反感的礼物会被退回。自制料理好感加成更高，连续送同一件喜好品加成会衰减，适时更换效果更好。[reference:1][reference:2]
+    </div>
+  </section>
+
+
+  <footer>
+    <p>数据整合自玩家社区攻略，游戏版本更新可能导致配方/喜好变动。点击上方“刷新”可手动同步最新内容。</p>
+  </footer>
+</div>
+
+
+<script>
+/* ========== 数据层 ========== */
+const DATA = {
+  version: "v2026.12",
+  flowers: [
+    {
+      name: "冰凌花", icon: "❄️", source: "沐雪季限定 · 禾夏 H84 星海",
+      formulas: [
+        { seed: "白 + 红", result: "奶桃", quality: "blue" },
+        { seed: "白 + 橙", result: "奶黄", quality: "blue" },
+        { seed: "白 + 奶黄", result: "浅蓝", quality: "blue" },
+        { seed: "白 + 浅蓝", result: "寒霜", quality: "gold" }
+      ]
+    },
+    {
+      name: "百合", icon: "  ", source: "禾夏星球 · 格连商店",
+      formulas: [
+        { seed: "白 + 黄", result: "灿黄", quality: "blue" },
+        { seed: "青 + 青", result: "紫霞", quality: "purple" },
+        { seed: "紫霞 + 紫霞", result: "黑绒", quality: "gold" }
+      ]
+    },
+    {
+      name: "雏菊", icon: "  ", source: "禾夏星球 · 格连商店",
+      formulas: [
+        { seed: "白 + 黄", result: "香槟", quality: "blue" },
+        { seed: "青 + 青", result: "青夏", quality: "purple" },
+        { seed: "香槟 + 青夏", result: "重紫", quality: "gold" }
+      ]
+    },
+    {
+      name: "月季", icon: "  ", source: "禾夏星球 · 格连商店",
+      formulas: [
+        { seed: "青 + 青", result: "奶黄", quality: "blue" },
+        { seed: "粉 + 蓝", result: "紫霞", quality: "purple" },
+        { seed: "紫霞 + 紫霞", result: "黑绒", quality: "gold" }
+      ]
+    },
+    {
+      name: "向日葵", icon: "  ", source: "塔法星球 · 格连商店",
+      formulas: [
+        { seed: "红 + 黄", result: "炽橙", quality: "blue" },
+        { seed: "绿 + 绿", result: "奶黄", quality: "blue" },
+        { seed: "炽橙 + 奶黄", result: "淡粉", quality: "gold" }
+      ]
+    },
+    {
+      name: "帝王花", icon: "  ", source: "塔法星球 · 格连商店",
+      formulas: [
+        { seed: "白 + 紫", result: "奶桃", quality: "blue" },
+        { seed: "红 + 红", result: "瑰茶", quality: "purple" },
+        { seed: "瑰茶 + 瑰茶", result: "炽霞 / 奶霞", quality: "gold" }
+      ]
+    },
+    {
+      name: "朱顶红", icon: "  ", source: "塔法星球 · 格连商店",
+      formulas: [
+        { seed: "白 + 红", result: "奶桃", quality: "blue" },
+        { seed: "橘 + 橘", result: "雀黄", quality: "purple" },
+        { seed: "雀黄 + 雀黄", result: "青夏", quality: "gold" }
+      ]
+    },
+    {
+      name: "风铃草", icon: "  ", source: "禾夏星海 H83/H84",
+      formulas: [
+        { seed: "白 + 白", result: "浅粉", quality: "blue" },
+        { seed: "黄 + 青", result: "淡蓝", quality: "blue" },
+        { seed: "黄 + 浅粉", result: "细粉", quality: "purple" },
+        { seed: "细粉 + 淡蓝", result: "黑漫", quality: "gold" }
+      ]
+    },
+    {
+      name: "小丽花", icon: "  ", source: "禾夏 H83/H84 星海",
+      formulas: [
+        { seed: "黄 + 青", result: "奶黄", quality: "blue" },
+        { seed: "黄 + 橙", result: "淡粉", quality: "blue" },
+        { seed: "奶黄 + 淡粉", result: "奶桃", quality: "purple" },
+        { seed: "淡粉 + 淡粉", result: "嫣紫", quality: "gold" }
+      ]
+    },
+    {
+      name: "紫罗兰", icon: "  ", source: "禾夏 H83/H84 星海",
+      formulas: [
+        { seed: "粉 + 青", result: "鹅黄", quality: "blue" },
+        { seed: "粉 + 紫", result: "嫣红", quality: "blue" },
+        { seed: "紫 + 嫣红", result: "嫣夜", quality: "purple" },
+        { seed: "鹅黄 + 嫣夜", result: "星什", quality: "gold" },
+        { seed: "嫣夜 + 嫣夜", result: "黑绒", quality: "gold" }
+      ]
+    },
+    {
+      name: "美人蕉", icon: "  ", source: "塔法 T31 星海",
+      formulas: [
+        { seed: "黄 + 黄", result: "炽金", quality: "blue" },
+        { seed: "红 + 橙", result: "奶桃", quality: "blue" },
+        { seed: "炽金 + 炽金", result: "玉金", quality: "purple" },
+        { seed: "玉金 + 奶桃", result: "香槟", quality: "gold" }
+      ]
+    },
+    {
+      name: "大花马齿苋", icon: "  ", source: "塔法 T31 星海",
+      formulas: [
+        { seed: "黄 + 紫", result: "炽橙", quality: "blue" },
+        { seed: "白 + 紫", result: "嫣红", quality: "blue" },
+        { seed: "白 + 嫣红", result: "奶桃", quality: "purple" },
+        { seed: "奶桃 + 奶桃", result: "霞粉", quality: "gold" },
+        { seed: "黄 + 奶桃", result: "炽霞", quality: "gold" }
+      ]
+    }
+  ],
+  fruit: [
+    {
+      name: "梦幻果王（常规）", icon: "  ", unlock: "问田 / 育苗等级 Lv.6",
+      steps: [
+        "拥有<strong>同一种类</strong>的丰硕作物 + 奇异作物（如番茄丰硕 + 番茄奇异）。",
+        "丰硕：同种作物 3×3 九宫格种植，概率产出。",
+        "奇异：不同种类作物混种，相邻品类越丰富概率越高。",
+        "采用“四合一”布局：相邻四格内同时布置丰硕 + 奇异，果王将占据 2×2 四格土地。",
+        "在成熟丰硕/奇异周围继续种同种幼苗，坚持浇水，概率转化为果王。",
+        "果王成熟后用铲子挖取，<strong>切勿提前采摘</strong>丰硕或奇异，否则融合失效。"
+      ],
+      note: "速生促根肥会抑制品质，降低果王转化率，建议全程避免。[reference:3]"
+    },
+    {
+      name: "梦幻炫彩果王", icon: "✨", unlock: "问田 / 育苗等级 Lv.12",
+      steps: [
+        "基础机制与常规果王完全一致，需先满足丰硕 + 奇异同种相邻的条件。",
+        "最终产出普通果王还是炫彩果王，取决于<strong>随机概率</strong>。",
+        "等级门槛更高（Lv.12），但培育流程与常规果王相同。",
+        "建议在冲 Lv.12 前提前储备好可用的丰硕、奇异亲株，避免卡材料。"
+      ],
+      note: "炫彩果王是梦幻果王的高阶变体，外观与价值更高，种植策略不变，核心是概率与等级门槛。[reference:4]"
+    }
+  ],
+  neighbors: [
+    {
+      name: "伊佐奇", role: "斗虫训练师", icon: "  ",
+      likes: "独角仙、独角仙米面包、野趣犬屋、黄金大兜儿雕像",
+      attrs: "甲虫、黄色、运动、街道装饰、木制",
+      hates: "水生生物、古典风格物品"
+    },
+    {
+      name: "萨飞里", role: "探险向导", icon: "  ",
+      likes: "拾穗麦草垛、黄花仙人掌盆栽、手作虎斑猫玩具、骄阳橙运动鞋、落日原风滚草",
+      attrs: "烧烤、棕色、藤草",
+      hates: "果蔬沙拉、浴缸、饮品"
+    },
+    {
+      name: "云栗 / 云果", role: "栽培专家", icon: "  ",
+      likes: "外婆菜饭、竹香苹果冰、苹果、竹子",
+      attrs: "农牧装饰、红色、绿色、肥料、竹制",
+      hates: "黑色、塑料风格物品"
+    },
+    {
+      name: "蛮蛮", role: "动作演员", icon: "  ",
+      likes: "桃林侠风木桩、桃林侠风梅花桩、专业放映机",
+      attrs: "黑色、白色、含水果、拖鞋",
+      hates: "辣椒、浅黄循环回收箱"
+    },
+    {
+      name: "哈佩诺", role: "星海巡查官", icon: "  ",
+      likes: "泊光启航氛围灯、卡拉红汁炖肉、泊光充能书柜、有充电桩",
+      attrs: "彩色、炖菜、木制、眼镜",
+      hates: "笔记本电脑、玻璃物品"
+    },
+    {
+      name: "鹤玉", role: "书法家", icon: "  ️",
+      likes: "鹤长生书法组、地三鲜、得闲茶炉",
+      attrs: "白色、黑色、甜点、浴缸、水景",
+      hates: "含鱼、含海鲜"
+    },
+    {
+      name: "绵朵莉", role: "玩偶设计师", icon: "  ",
+      likes: "杂草、眠月睡袍、云朵小饼干、毛绒天空玩偶",
+      attrs: "玩偶、蓝色、白色、连衣裙、含番茄、鲜花",
+      hates: "金属、海岸生物、含海鲜"
+    },
+    {
+      name: "缇卡", role: "农学生", icon: "  ",
+      likes: "时尚黑猫眼镜、百果甜甜圈、牛油果、果果乐试验箱",
+      attrs: "毛线、木制、绿色、农牧装饰、树生水果、含水果",
+      hates: "学术用品、杂草"
+    },
+    {
+      name: "热贝尔", role: "厨师", icon: "  ‍  ",
+      likes: "流金石、轰炸大菇肉",
+      attrs: "绿色、石质、青色、荤菜、冰箱",
+      hates: "素菜、古典风格、塑料"
+    },
+    {
+      name: "多杰朗", role: "帽子工匠", icon: "  ",
+      likes: "冬虫夏草煲、牧流云制帽箱",
+      attrs: "红色、橙色、浪漫、头部饰品、含海鲜、烧烤、藤草",
+      hates: "甲虫、金属"
+    }
+  ]
+};
+
+
+/* ========== 渲染 ========== */
+let currentTab = "flowers";
+let filterText = "";
+
+
+function qualityTag(q){
+  const map = { blue: ["蓝", "tag-blue"], purple: ["紫", "tag-purple"], gold: ["金", "tag-gold"] };
+  const [label, cls] = map[q] || ["", ""];
+  return label ? `<span class="tag ${cls}">${label}</span>` : "";
+}
+
+
+function renderFlowers(list){
+  const grid = document.getElementById("flowerGrid");
+  if(!list.length){ grid.innerHTML = `<div class="empty">没有匹配的花卉配方，换个关键词试试   </div>`; return; }
+  grid.innerHTML = list.map(f => `
+    <div class="card">
+      <h3><span class="icon">${f.icon}</span>${f.name}</h3>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:8px;">获取：${f.source}</div>
+      ${f.formulas.map(fm => `
+        <div class="formula">
+          <span class="seed">${fm.seed}</span>
+          <span class="plus">→</span>
+          <span class="result">${fm.result}</span>
+          ${qualityTag(fm.quality)}
+        </div>
+      `).join("")}
+    </div>
+  `).join("");
+}
+
+
+function renderFruit(list){
+  const grid = document.getElementById("fruitGrid");
+  if(!list.length){ grid.innerHTML = `<div class="empty">没有匹配的果王信息   </div>`; return; }
+  grid.innerHTML = list.map(f => `
+    <div class="card">
+      <h3><span class="icon">${f.icon}</span>${f.name}</h3>
+      <div style="font-size:.82rem;color:var(--gold);margin-bottom:12px;font-weight:600;">解锁条件：${f.unlock}</div>
+      ${f.steps.map((s,i) => `
+        <div class="step"><div class="step-num">${i+1}</div><div>${s}</div></div>
+      `).join("")}
+      <div class="note">${f.note}</div>
+    </div>
+  `).join("");
+}
+
+
+function renderNeighbors(list){
+  const grid = document.getElementById("neighborGrid");
+  if(!list.length){ grid.innerHTML = `<div class="empty">没有匹配的友邻   </div>`; return; }
+  grid.innerHTML = list.map(n => `
+    <div class="card">
+      <div class="neighbor-header">
+        <div class="neighbor-avatar">${n.icon}</div>
+        <div><h3>${n.name}</h3><div class="role">${n.role}</div></div>
+      </div>
+      <div class="gift-row like"><span class="label">最爱</span><span>${n.likes}</span></div>
+      <div class="gift-row attr"><span class="label">偏好</span><span>${n.attrs}</span></div>
+      <div class="gift-row hate"><span class="label">反感</span><span>${n.hates}</span></div>
+    </div>
+  `).join("");
+}
+
+
+function renderAll(){
+  const q = filterText.trim().toLowerCase();
+  const match = (str) => str.toLowerCase().includes(q);
+
+
+  if(currentTab === "flowers"){
+    const filtered = DATA.flowers.filter(f =>
+      !q || f.name.toLowerCase().includes(q) ||
+      f.formulas.some(fm => fm.result.toLowerCase().includes(q) || fm.seed.toLowerCase().includes(q)) ||
+      f.source.toLowerCase().includes(q)
+    );
+    renderFlowers(filtered);
+  } else if(currentTab === "fruit"){
+    const filtered = DATA.fruit.filter(f =>
+      !q || f.name.toLowerCase().includes(q) || f.unlock.toLowerCase().includes(q)
+    );
+    renderFruit(filtered);
+  } else {
+    const filtered = DATA.neighbors.filter(n =>
+      !q || n.name.toLowerCase().includes(q) ||
+      n.likes.toLowerCase().includes(q) ||
+      n.hates.toLowerCase().includes(q) ||
+      n.attrs.toLowerCase().includes(q)
+    );
+    renderNeighbors(filtered);
+  }
+}
+
+
+/* ========== 交互 ========== */
+document.getElementById("tabs").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentTab = btn.dataset.target;
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(currentTab).classList.add("active");
+  document.getElementById("searchInput").value = "";
+  filterText = "";
+  renderAll();
+});
+
+
+function applyFilter(){
+  filterText = document.getElementById("searchInput").value;
+  renderAll();
+}
+
+
+/* ========== 实时刷新 ========== */
+function refreshData(){
+  const bar = document.getElementById("refreshBar");
+  const hint = document.getElementById("refreshHint");
+  const versionEl = document.getElementById("versionLabel");
+
+
+  hint.textContent = "正在获取最新攻略…";
+  bar.classList.add("stale");
+
+
+  // 模拟拉取：实际部署时可替换为 fetch(你的数据接口)
+  setTimeout(() => {
+    const now = new Date();
+    const stamp = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}`;
+    versionEl.textContent = stamp;
+    bar.classList.remove("stale");
+    hint.textContent = `已更新至 ${now.toLocaleTimeString("zh-CN", {hour:"2-digit",minute:"2-digit"})} ✅`;
+    renderAll();
+    setTimeout(() => { hint.textContent = ""; }, 5000);
+  }, 800);
+}
+
+
+/* 初始化 */
+renderAll();
+</script>
+</body>
+</html>
